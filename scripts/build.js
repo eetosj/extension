@@ -2,6 +2,7 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { zipSync } from 'fflate';
 import { firefoxPackage } from './firefox-package.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -32,24 +33,34 @@ const manifests = {
   },
 };
 
-for (const [browser, manifest] of Object.entries(manifests)) {
-  const files = { ...assets, 'manifest.json': Buffer.from(JSON.stringify(manifest, null, 2) + '\n') };
+const browserFiles = Object.fromEntries(Object.entries(manifests).map(([browser, manifest]) => [
+  browser, { ...assets, 'manifest.json': Buffer.from(JSON.stringify(manifest, null, 2) + '\n') },
+]));
+for (const [browser, files] of Object.entries(browserFiles)) {
   const folder = path.join(out, browser);
   await mkdir(folder, { recursive: true });
   await Promise.all(Object.entries(files).map(([name, bytes]) => writeFile(path.join(folder, name), bytes)));
 }
-const archive = await firefoxPackage(out);
-const staged = archive.file + '.' + process.pid + '.tmp';
-try {
-  const existing = await readFile(archive.file).catch(error => {
-    if (error.code !== 'ENOENT') throw error;
-    return null;
-  });
-  if (!existing?.equals(archive.bytes)) {
-    await writeFile(staged, archive.bytes);
-    await rename(staged, archive.file);
+const chromeArchive = {
+  file: path.join(out, pkg.name + '-chrome.zip'),
+  bytes: Buffer.from(zipSync(browserFiles.chrome, { level: 6, mtime: new Date(2000, 0, 1) })),
+};
+const firefoxArchive = await firefoxPackage(out);
+for (const { file, bytes } of [chromeArchive, firefoxArchive]) {
+  const staged = file + '.' + process.pid + '.tmp';
+  try {
+    const existing = await readFile(file).catch(error => {
+      if (error.code !== 'ENOENT') throw error;
+      return null;
+    });
+    if (!existing?.equals(bytes)) {
+      await writeFile(staged, bytes);
+      await rename(staged, file);
+    }
+  } finally {
+    await rm(staged, { force: true });
   }
-} finally {
-  await rm(staged, { force: true });
 }
-console.log('Chrome: dist/chrome\nFirefox: ' + path.relative(root, archive.file));
+console.log('Chrome: dist/chrome');
+console.log('Chrome ZIP: ' + path.relative(root, chromeArchive.file));
+console.log('Firefox: ' + path.relative(root, firefoxArchive.file));
