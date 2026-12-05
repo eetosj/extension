@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Model picker test</title>
+<style>
+  body { margin: 30px; background: white; color: #242424; font: 16px system-ui; }
+  body.dark { background: #212121; color: #fafafa; }
+  button { font: inherit; background: inherit; color: inherit; }
+  [role="menu"] { width: 300px; padding: 10px; border: 1px solid; }
+  [role^="menuitem"] { display: flex; width: 100%; padding: 5px; align-items: center; }
+  [hidden] { display: none !important; }
+  #fi-picker { width: 280px; background: inherit; }
+  #fi-list-panel { max-height: 320px; overflow-y: auto; font-size: 14px; }
+  #fi-list-panel [role^="menuitem"] { flex-direction: column; align-items: stretch; height: auto; min-height: 36px; box-sizing: border-box; padding: 8px 12px; }
+  [data-menu-row-content] { display: flex; width: 100%; align-items: center; gap: 6px; line-height: 20px; }
+  [data-menu-row-content] > .flex-1 { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #fi-toggle { display: flex; flex-direction: column; align-items: center; margin-inline: auto; }
+  #fi-toggle [data-model-selection-label] { font-size: 12px; line-height: 18px; }
+</style>
+<header>
+  <button id="trigger" data-testid="model-switcher-dropdown-button" aria-expanded="false" aria-haspopup="menu" aria-controls="models">Models</button>
+</header>
+<p id="native" hidden>Native row description</p>
+<div role="menu" id="models" aria-labelledby="trigger" hidden>
+  <h2>GPT-6</h2>
+  <button role="menuitemradio" id="sol" aria-describedby="native">GPT-6 Sol</button>
+  <button role="menuitemradio" id="pro">Pro</button>
+  <button role="menuitemradio" id="tie">GPT-6.2 Sol</button>
+  <button role="menuitemradio" id="auto">Auto</button>
+  <button role="menuitemradio" id="unknown">Unpublished model</button>
+  <button role="menuitemradio" id="disabled" disabled>GPT-4o mini</button>
+  <button role="menuitemradio" id="cheap" hidden>GPT-4o mini</button>
+  <button role="menuitem" id="more" aria-controls="legacy" aria-expanded="false" aria-haspopup="menu">More models</button>
+  <button role="menuitem">Configure</button>
+</div>
+<div role="menu" id="legacy" aria-labelledby="more" hidden>
+  <button role="menuitemradio" id="solo">GPT-6 Pro</button>
+</div>
+<form>
+  <button type="button" id="composer" aria-label="Select model" aria-haspopup="dialog" aria-controls="composer-panel" aria-expanded="false">High ›</button>
+</form>
+<div id="composer-panel" hidden>
+  <h2>GPT-6</h2>
+  <div role="listbox" id="efforts" tabindex="0" aria-activedescendant="effort-high">
+    <div role="option" id="effort-high">High</div>
+    <div role="option" id="effort-pro">Pro</div>
+  </div>
+</div>
+<div data-composer-model-picker>
+  <button type="button" id="fi-trigger" aria-haspopup="menu" aria-expanded="false">Valitse päättelypanostus</button>
+</div>
+<div role="group" id="fi-picker" data-model-picker-view="simple" hidden>
+  <div id="fi-power">
+    <button id="fi-toggle" data-model-picker-view-toggle aria-label="Valitse malli">
+      <span>Maksimi</span><span data-model-selection-label="gpt-6.2-astra">6.2 Astra ›</span>
+    </button>
+    <div data-model-picker-power-slider><button aria-pressed="true" aria-label="Maksimi">●</button></div>
+  </div>
+  <div id="fi-list-panel" aria-hidden="true" inert>
+    <div data-model-picker-list>
+      <div>Valitse malli</div>
+      <div role="menuitemradio" id="fi-default" tabindex="-1"><div data-menu-row-content><span class="flex-1">Oletus</span></div></div>
+      <div role="menuitemradio" id="fi-astra" tabindex="-1"><div data-menu-row-content><span class="flex-1">GPT-6.2 Astra</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m2 8 4 4 8-9" fill="none" stroke="currentColor"/></svg></div></div>
+      <div role="menuitemradio" id="fi-sol" tabindex="-1"><div data-menu-row-content><span class="flex-1">GPT-6.2 Sol</span></div></div>
+      <div role="menuitemradio" id="fi-family" tabindex="-1"><div data-menu-row-content><span class="flex-1">GPT-6.2</span></div></div>
+      <div role="menuitemradio" id="fi-terra" tabindex="-1"><div data-menu-row-content><span class="flex-1">GPT-6.1 Terra</span></div></div>
+      <div role="menuitemradio" id="fi-luna" tabindex="-1"><div data-menu-row-content><span class="flex-1">GPT-6 Luna</span></div></div>
+      <div role="menuitem" id="fi-older" tabindex="-1" aria-haspopup="menu" aria-controls="fi-older-list">Vanhemmat mallit</div>
+    </div>
+  </div>
+</div>
+<div role="menu" id="fi-older-list" hidden><div role="menuitemradio" id="fi-legacy">o3</div></div>
+<section data-message-author-role="user">
+  <div role="listbox" aria-label="Models"><div role="option">GPT-6 Pro</div></div>
+</section>
+<div id="unrelated" role="menu" aria-label="Theme"><button role="menuitemradio">Auto</button></div>
+<output id="selected"></output>
+<script>
+  const byId = id => document.getElementById(id);
+  function toggle(button, menu) {
+    menu.hidden = !menu.hidden;
+    button.setAttribute('aria-expanded', String(!menu.hidden));
+  }
+  byId('trigger').onclick = () => toggle(byId('trigger'), byId('models'));
+  byId('more').onclick = () => toggle(byId('more'), byId('legacy'));
+  byId('composer').onclick = () => toggle(byId('composer'), byId('composer-panel'));
+  byId('fi-trigger').onclick = () => toggle(byId('fi-trigger'), byId('fi-picker'));
+  byId('fi-toggle').onclick = () => {
+    byId('fi-power').hidden = true;
+    byId('fi-list-panel').inert = false;
+    byId('fi-list-panel').setAttribute('aria-hidden', 'false');
+    byId('fi-picker').dataset.modelPickerView = 'model-list';
+  };
+  byId('fi-older').onclick = () => toggle(byId('fi-older'), byId('fi-older-list'));
+  for (const row of document.querySelectorAll('#models [role="menuitemradio"]')) {
+    row.onclick = () => { byId('selected').textContent = row.id; };
+  }
+  byId('models').onkeydown = event => {
+    if (event.key === 'ArrowDown') {
+      const options = [...byId('models').querySelectorAll('button:not([disabled]):not([hidden])')];
+      options[(options.indexOf(document.activeElement) + 1) % options.length].focus();
+    }
+    if (event.key === 'Escape') { byId('trigger').click(); byId('trigger').focus(); }
+  };
+</script>
+</html>

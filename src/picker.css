@@ -1,0 +1,55 @@
+[data-chatgpt-api-price] {
+  display: inline-block;
+  flex: 0 0 auto;
+  align-self: center;
+  margin-inline-start: .45em;
+  color: inherit;
+  opacity: .78;
+  font: 500 11px/1.2 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+[data-menu-row-content] > [data-chatgpt-api-price="column"] {
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+/* Align unselected prices with the price preceding the native 16px check. */
+[data-menu-row-content] > [data-chatgpt-api-price="column"]:last-child {
+  margin-inline-end: calc(1rem + var(--spacing-menu-item-content, .375rem));
+}
+
+[data-model-picker-view-toggle] [data-chatgpt-api-price] {
+  font-size: .9em;
+  line-height: inherit;
+  vertical-align: baseline;
+}
+
+[data-chatgpt-api-price-tip] {
+  position: fixed;
+  z-index: 2147483647;
+  width: max-content;
+  max-width: min(25rem, calc(100vw - 12px));
+  box-sizing: border-box;
+  border: 1px solid #667080;
+  border-radius: 8px;
+  padding: 8px 11px;
+  background: #19212c;
+  color: #fff;
+  box-shadow: 0 2px 8px #0003;
+  font: 12px/1.5 system-ui, sans-serif;
+  text-align: start;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+[data-chatgpt-api-price-tip][hidden] { display: none !important; }
+
+@media (forced-colors: active) {
+  [data-chatgpt-api-price] { opacity: 1; }
+  [data-chatgpt-api-price-tip] { border-color: CanvasText; }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "chatgpt-model-prices",
+  "version": "1.0.2",
+  "private": true,
+  "type": "module",
+  "description": "Compare official OpenAI API prices in the ChatGPT web model picker.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test tests/*.test.js",
+    "test:browsers": "node tests/browsers.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "fflate": "0.8.3",
+    "selenium-webdriver": "4.51.0"
+  }
+}
